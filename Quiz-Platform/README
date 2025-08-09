@@ -1,0 +1,162 @@
+# Decentralized Trivia Challenge Platform
+
+A comprehensive smart contract built on the Stacks blockchain for hosting competitive trivia games. Players can participate in time-limited quizzes, compete for prize pools, and earn rewards based on their performance.
+
+##  Features
+- **Challenge Creation**: Administrators can create time-limited trivia challenges
+- **Question Management**: Add multiple-choice questions to challenges (up to 20 per challenge)
+- **Player Registration**: Pay entry fees to participate in challenges
+- **Automated Scoring**: Real-time score calculation based on correct answers
+- **Leaderboards**: Track top 3 performers per challenge
+- **Prize Distribution**: Automatic reward distribution to winners
+- **Player Statistics**: Comprehensive performance tracking
+- **Administrative Controls**: Fee management and platform oversight
+
+##  Architecture
+### Core Components
+
+1. **Challenge Management**: Create and manage trivia challenges
+2. **Question System**: Multiple-choice questions with validation
+3. **Participation System**: Player registration and answer submission
+4. **Scoring Engine**: Automated performance evaluation
+5. **Ranking System**: Real-time leaderboard updates
+6. **Reward Distribution**: Prize pool distribution to top performers
+
+### Data Structures
+
+- `trivia-challenges`: Challenge metadata and configuration
+- `challenge-questions`: Question content and correct answers
+- `participant-submissions`: Player answers and scores
+- `challenge-question-mapping`: Challenge-question relationships
+- `player-performance-stats`: Player statistics and achievements
+- `challenge-rankings`: Top performers per challenge
+
+##  Economic Model
+### Entry Fees
+- Default participation fee: **1 STX** (1,000,000 microSTX)
+- Configurable by contract administrator
+- All fees contribute to challenge prize pools
+
+### Prize Distribution
+- **1st Place**: 50% of prize pool
+- **2nd Place**: 30% of prize pool
+- **3rd Place**: 20% of prize pool
+
+##  Getting Started
+### Prerequisites
+- Stacks wallet with STX tokens
+- Access to a Stacks blockchain node
+- Clarity smart contract deployment environment
+
+### Deployment
+1. Deploy the smart contract to the Stacks blockchain
+2. The deployer automatically becomes the contract administrator
+3. Configure initial participation fee if different from default
+
+##  Usage Guide
+### For Challenge Creators (Administrators)
+
+#### 1. Create a New Challenge
+```clarity
+(contract-call? .trivia-platform initialize-new-challenge 
+    "My Trivia Challenge" 
+    u1440) ;; Duration in blocks (~10 days)
+```
+
+#### 2. Add Questions to Challenge
+```clarity
+(contract-call? .trivia-platform append-question-to-challenge
+    u1 ;; Challenge ID
+    "What is the capital of France?"
+    "London"
+    "Paris" 
+    "Berlin"
+    "Madrid"
+    u2) ;; Correct answer (Paris = option 2)
+```
+
+#### 3. Finalize Challenge
+```clarity
+(contract-call? .trivia-platform finalize-challenge-and-distribute-rewards u1)
+```
+
+### For Players
+#### 1. Register for a Challenge
+```clarity
+(contract-call? .trivia-platform register-for-challenge u1)
+```
+
+#### 2. Submit Answers
+```clarity
+(contract-call? .trivia-platform submit-challenge-answers 
+    u1 
+    (list u2 u1 u4 u3)) ;; Answer choices for each question
+```
+
+### Query Functions
+#### Get Challenge Details
+```clarity
+(contract-call? .trivia-platform fetch-challenge-details u1)
+```
+
+#### Get Player Statistics
+```clarity
+(contract-call? .trivia-platform fetch-player-performance-data 'SP1234...)
+```
+
+#### Get Challenge Leaderboard
+```clarity
+(contract-call? .trivia-platform fetch-challenge-leaderboard u1)
+```
+
+##  Configuration
+### Constants
+- **Maximum Questions per Challenge**: 20
+- **Maximum Leaderboard Entries**: 3
+- **Answer Range**: 1-4 (for multiple choice)
+- **Duration Range**: 1 to 144,000 blocks (~100 days)
+- **Maximum Fee**: 1,000 STX
+
+### Administrative Functions
+#### Update Participation Fee
+```clarity
+(contract-call? .trivia-platform update-participation-fee u2000000) ;; 2 STX
+```
+
+##  Monitoring & Analytics
+### Platform Metrics
+- Total challenges created
+- Total questions created
+- Platform balance
+- Current participation fee
+
+### Player Metrics
+- Completed challenges
+- Cumulative score
+- Total winnings
+
+##  Security Features
+
+- **Access Control**: Administrator-only functions for challenge management
+- **Input Validation**: Comprehensive validation for all inputs
+- **Time-based Restrictions**: Submission deadlines and challenge duration limits
+- **Duplicate Prevention**: Protection against multiple submissions
+- **Balance Checks**: Secure STX transfers and balance management
+
+##  Error Codes
+
+| Code | Description |
+|------|-------------|
+| 100 | Unauthorized access |
+| 101 | Resource not found |
+| 102 | Duplicate entry |
+| 103 | Invalid answer choice |
+| 104 | Challenge not active |
+| 105 | Already participated |
+| 106 | Question limit exceeded |
+| 107 | Insufficient payment |
+| 108 | Submission deadline passed |
+| 109 | Invalid score range |
+| 110 | Invalid input |
+| 111 | Invalid duration |
+| 112 | Invalid fee amount |
